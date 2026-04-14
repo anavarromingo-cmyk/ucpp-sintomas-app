@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UCPP Niño Jesús · Evaluación de Síntomas</title>
+<style>
+  :root {
+    --teal-dk: #1A4A4A; --teal-md: #2A7878; --teal-lt: #E8F5F5;
+    --orange: #D4620A; --orange-lt: #FEF3E2;
+    --green-dk: #1E5C3A; --green-lt: #EAF4EE;
+    --red: #DC2626; --red-lt: #FEF2F2;
+    --yellow: #D97706; --yellow-lt: #FFFBEB;
+    --grey: #F5F5F5; --border: #D1D5DB;
+    --text: #1F2937; --text-lt: #6B7280;
+    --white: #FFFFFF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #F0F7F7; color: var(--text); min-height: 100vh; }
+
+  /* LAYOUT */
+  .screen { display: none; max-width: 860px; margin: 0 auto; padding: 20px 16px 40px; }
+  .screen.active { display: block; }
+
+  /* HEADER STRIP */
+  .app-header { background: var(--teal-dk); color: white; padding: 12px 20px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 100; }
+  .app-header .logo { font-size: 1.3rem; font-weight: 700; letter-spacing: -.5px; }
+  .app-header .subtitle { font-size: .8rem; color: #A7D3D3; }
+  .app-header .breadcrumb { margin-left: auto; font-size: .78rem; color: #A7D3D3; }
+
+  /* CARDS */
+  .card { background: white; border-radius: 12px; box-shadow: 0 1px 6px rgba(0,0,0,.07); padding: 24px; margin-bottom: 16px; }
+  .card-title { font-size: 1.1rem; font-weight: 700; color: var(--teal-dk); margin-bottom: 8px; }
+  .card-desc { font-size: .9rem; color: var(--text-lt); line-height: 1.5; }
+
+  /* HERO */
+  .hero { background: linear-gradient(135deg, var(--teal-dk) 0%, var(--teal-md) 100%); color: white; border-radius: 14px; padding: 32px 28px; margin-bottom: 20px; }
+  .hero h1 { font-size: 1.6rem; font-weight: 800; line-height: 1.2; margin-bottom: 6px; }
+  .hero p { font-size: .95rem; color: #C5E8E8; line-height: 1.5; }
+  .hero .badge { display: inline-block; background: rgba(255,255,255,.15); border-radius: 20px; padding: 4px 14px; font-size: .78rem; margin-top: 12px; }
+
+  /* BUTTONS */
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 8px; font-size: .95rem; font-weight: 600; cursor: pointer; border: none; transition: all .15s; text-decoration: none; }
+  .btn-primary { background: var(--teal-md); color: white; }
+  .btn-primary:hover { background: var(--teal-dk); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(42,120,120,.3); }
+  .btn-secondary { background: white; color: var(--teal-dk); border: 2px solid var(--teal-md); }
+  .btn-secondary:hover { background: var(--teal-lt); }
+  .btn-danger { background: var(--red); color: white; }
+  .btn-sm { padding: 8px 16px; font-size: .85rem; }
+  .btn-full { width: 100%; justify-content: center; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+  /* FORM ELEMENTS */
+  label.field-label { display: block; font-size: .85rem; font-weight: 600; color: var(--teal-dk); margin-bottom: 6px; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 8px; padding: 10px 14px;
+    font-size: .95rem; color: var(--text); background: white; outline: none; transition: border .15s;
+  }
+  input:focus, select:focus { border-color: var(--teal-md); box-shadow: 0 0 0 3px rgba(42,120,120,.1); }
+
+  /* RADIO GROUPS */
+  .radio-group { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .radio-option { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer; font-size: .9rem; transition: all .15s; background: white; }
+  .radio-option:hover { border-color: var(--teal-md); background: var(--teal-lt); }
+  .radio-option.selected { border-color: var(--teal-md); background: var(--teal-lt); color: var(--teal-dk); font-weight: 600; }
+  .radio-option input { display: none; }
+
+  /* SCALE SELECTION CARDS */
+  .scale-card { border: 2px solid var(--border); border-radius: 12px; padding: 16px 18px; cursor: pointer; transition: all .15s; background: white; margin-bottom: 10px; }
+  .scale-card:hover { border-color: var(--teal-md); box-shadow: 0 2px 8px rgba(42,120,120,.15); }
+  .scale-card.recommended { border-color: var(--teal-md); background: var(--teal-lt); }
+  .scale-card.selected { border-color: var(--teal-dk); background: var(--teal-lt); box-shadow: 0 0 0 3px rgba(42,120,120,.2); }
+  .scale-card .sc-name { font-weight: 700; color: var(--teal-dk); font-size: 1rem; }
+  .scale-card .sc-meta { font-size: .82rem; color: var(--text-lt); margin-top: 2px; }
+  .scale-card .sc-badge { display: inline-block; font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; margin-left: 8px; background: var(--teal-md); color: white; vertical-align: middle; }
+  .scale-card .sc-badge.orange { background: var(--orange); }
+
+  /* INFO BOXES */
+  .info-box { border-left: 4px solid var(--teal-md); background: var(--teal-lt); padding: 14px 16px; border-radius: 0 8px 8px 0; font-size: .88rem; line-height: 1.5; margin-bottom: 16px; }
+  .warning-box { border-left: 4px solid var(--orange); background: var(--orange-lt); padding: 14px 16px; border-radius: 0 8px 8px 0; font-size: .88rem; line-height: 1.5; margin-bottom: 16px; }
+
+  /* QUESTIONNAIRE */
+  .q-header { background: var(--teal-dk); color: white; border-radius: 12px; padding: 18px 20px; margin-bottom: 20px; }
+  .q-header .q-scale-name { font-size: 1.15rem; font-weight: 800; }
+  .q-header .q-scale-full { font-size: .83rem; color: #A7D3D3; margin-top: 2px; }
+  .q-header .q-respondent { display: inline-block; background: rgba(255,255,255,.15); border-radius: 20px; padding: 3px 12px; font-size: .77rem; margin-top: 8px; }
+
+  .progress-bar { background: rgba(255,255,255,.2); border-radius: 4px; height: 5px; margin-top: 12px; }
+  .progress-fill { background: white; border-radius: 4px; height: 5px; transition: width .3s; }
+
+  .q-item { background: white; border-radius: 10px; padding: 18px 20px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .q-item.answered { border-left: 3px solid var(--teal-md); }
+  .q-item .q-num { font-size: .75rem; font-weight: 700; color: var(--text-lt); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+  .q-item .q-text { font-size: .98rem; font-weight: 600; color: var(--text); margin-bottom: 14px; line-height: 1.4; }
+  .q-item .q-emoji { font-size: 1.3rem; margin-right: 6px; }
+
+  /* LIKERT / BUTTON SCALE */
+  .likert-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .likert-btn { flex: 1; min-width: 70px; padding: 10px 6px; border: 1.5px solid var(--border); border-radius: 8px; font-size: .82rem; font-weight: 500; cursor: pointer; text-align: center; background: white; transition: all .12s; line-height: 1.2; }
+  .likert-btn:hover { border-color: var(--teal-md); background: var(--teal-lt); }
+  .likert-btn.sel-0 { background: #dcfce7; border-color: #16a34a; color: #15803d; font-weight: 700; }
+  .likert-btn.sel-1 { background: #bbf7d0; border-color: #16a34a; color: #15803d; font-weight: 700; }
+  .likert-btn.sel-2 { background: #fef9c3; border-color: #ca8a04; color: #92400e; font-weight: 700; }
+  .likert-btn.sel-3 { background: #fed7aa; border-color: #ea580c; color: #c2410c; font-weight: 700; }
+  .likert-btn.sel-4 { background: #fecaca; border-color: #dc2626; color: #991b1b; font-weight: 700; }
+
+  /* NRS SLIDER (ESAS) */
+  .nrs-container { display: flex; flex-direction: column; gap: 6px; }
+  .nrs-labels { display: flex; justify-content: space-between; font-size: .75rem; color: var(--text-lt); }
+  input[type="range"] { width: 100%; height: 6px; border: none; border-radius: 3px; outline: none; cursor: pointer; accent-color: var(--teal-md); }
+  .nrs-value { text-align: center; font-size: 1.4rem; font-weight: 800; color: var(--teal-dk); margin-top: 4px; }
+
+  /* FREQUENCY + INTENSITY (MSAS style) */
+  .msas-dims { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 520px) { .msas-dims { grid-template-columns: 1fr; } }
+  .dim-label { font-size: .78rem; font-weight: 700; color: var(--teal-dk); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .3px; }
+
+  /* RESULTS */
+  .result-header { background: linear-gradient(135deg, var(--green-dk) 0%, #2D7D4F 100%); color: white; border-radius: 14px; padding: 28px 24px; margin-bottom: 20px; }
+  .result-header h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 4px; }
+  .result-header p { font-size: .88rem; color: #A7D9BB; }
+
+  .score-big { text-align: center; padding: 24px; background: white; border-radius: 12px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .score-big .score-num { font-size: 3.5rem; font-weight: 900; line-height: 1; }
+  .score-big .score-max { font-size: 1.1rem; color: var(--text-lt); }
+  .score-big .score-label { font-size: .88rem; font-weight: 600; margin-top: 4px; }
+  .score-big.level-leve .score-num { color: #16a34a; }
+  .score-big.level-moderada .score-num { color: #d97706; }
+  .score-big.level-severa .score-num { color: #dc2626; }
+
+  .symptom-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: .88rem; }
+  .sym-name { min-width: 180px; color: var(--text); }
+  .sym-bar-bg { flex: 1; height: 10px; background: #E5E7EB; border-radius: 5px; overflow: hidden; }
+  .sym-bar-fill { height: 100%; border-radius: 5px; transition: width .5s; }
+  .sym-score { min-width: 30px; text-align: right; font-weight: 700; font-size: .85rem; }
+
+  .subscale-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-radius: 8px; margin-bottom: 8px; background: var(--grey); }
+  .subscale-name { font-size: .9rem; font-weight: 600; }
+  .subscale-score { font-size: 1rem; font-weight: 800; color: var(--teal-dk); }
+
+  /* NAVIGATION */
+  .nav-btns { display: flex; gap: 10px; justify-content: space-between; margin-top: 24px; flex-wrap: wrap; }
+
+  /* TAGS */
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: .75rem; font-weight: 600; }
+  .tag-teal { background: var(--teal-lt); color: var(--teal-dk); }
+  .tag-green { background: var(--green-lt); color: var(--green-dk); }
+  .tag-orange { background: var(--orange-lt); color: var(--orange); }
+  .tag-red { background: var(--red-lt); color: var(--red); }
+
+  /* STEP INDICATOR */
+  .steps { display: flex; gap: 0; margin-bottom: 20px; }
+  .step { flex: 1; text-align: center; position: relative; }
+  .step::before { content: ''; position: absolute; top: 14px; left: 50%; right: -50%; height: 2px; background: var(--border); z-index: 0; }
+  .step:last-child::before { display: none; }
+  .step-dot { width: 28px; height: 28px; border-radius: 50%; background: var(--border); color: white; display: flex; align-items: center; justify-content: center; font-size: .78rem; font-weight: 700; margin: 0 auto 4px; position: relative; z-index: 1; }
+  .step.done .step-dot { background: var(--teal-md); }
+  .step.active .step-dot { background: var(--teal-dk); box-shadow: 0 0 0 3px rgba(42,120,120,.25); }
+  .step-label { font-size: .68rem; color: var(--text-lt); }
+  .step.active .step-label { color: var(--teal-dk); font-weight: 700; }
+
+  /* PRINT */
+  @media print {
+    .app-header, .nav-btns, .btn { display: none !important; }
+    .screen { max-width: 100%; padding: 0; }
+    .card { box-shadow: none; border: 1px solid #ddd; page-break-inside: avoid; }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 1.3rem; }
+    .likert-btn { min-width: 56px; font-size: .75rem; }
+    .sym-name { min-width: 140px; font-size: .8rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div>
+    <div class="logo">UCPP Niño Jesús</div>
+    <div class="subtitle">Evaluación de Síntomas en CPP</div>
+  </div>
+  <div class="breadcrumb" id="headerBreadcrumb"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ PANTALLA 0: INICIO -->
+<div class="screen active" id="screen-welcome">
+  <div class="hero">
+    <h1>Evaluación de Síntomas<br>en Cuidados Paliativos Pediátricos</h1>
+    <p>Sistema de evaluación multidimensional de síntomas adaptado al perfil de cada paciente, basado en instrumentos con evidencia psicométrica validada.</p>
+    <span class="badge">🏥 Hospital Infantil Universitario Niño Jesús · UCPP · 2026</span>
+  </div>
+
+  <div class="card">
+    <div class="card-title">¿Qué hace esta aplicación?</div>
+    <div class="card-desc">
+      Guía al profesional o a la familia en la selección del instrumento más adecuado para el paciente, administra el cuestionario y genera un informe de resultados con interpretación clínica.<br><br>
+      <strong>Instrumentos incluidos:</strong> SSPedi · MSAS 7–12 · MSAS 10–18 · PQ-MSAS (proxy) · FACETS-OF-PPC · SProND · ESAS-r (español)
+    </div>
+  </div>
+
+  <div class="info-box">
+    ℹ️ <strong>Uso clínico:</strong> Esta herramienta es un apoyo a la toma de decisiones clínicas y no sustituye la valoración profesional. Los datos introducidos no se envían a ningún servidor.
+  </div>
+
+  <div style="display:flex; gap:12px; flex-wrap:wrap;">
+    <button class="btn btn-primary" onclick="goTo('screen-profile')">▶ Iniciar evaluación</button>
+    <button class="btn btn-secondary" onclick="goTo('screen-scales-info')">📋 Ver escalas disponibles</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ PANTALLA 1: PERFIL -->
+<div class="screen" id="screen-profile">
+  <div class="steps">
+    <div class="step done"><div class="step-dot">✓</div><div class="step-label">Inicio</div></div>
+    <div class="step active"><div class="step-dot">1</div><div class="step-label">Perfil</div></div>
+    <div class="step"><div class="step-dot">2</div><div class="step-label">Escala</div></div>
+    <div class="step"><div class="step-dot">3</div><div class="step-label">Evaluación</div></div>
+    <div class="step"><div class="step-dot">4</div><div class="step-label">Resultados</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Datos del paciente</div>
+    <div class="card-desc" style="margin-bottom:20px;">Introduzca los datos para seleccionar el instrumento más adecuado.</div>
+
+    <div style="margin-bottom:18px;">
+      <label class="field-label">Identificador del paciente (código, no nombre)</label>
+      <input type="text" id="patientId" placeholder="Ej: PAC-001">
+    </div>
+
+    <div style="margin-bottom:18px;">
+      <label class="field-label">Edad (años)</label>
+      <input type="number" id="patientAge" min="0" max="25" placeholder="Ej: 10" oninput="updateRecommendation()">
+    </div>
+
+    <div style="margin-bottom:18px;">
+      <label class="field-label">Diagnóstico principal</label>
+      <div class="radio-group" id="diagGroup">
+        <label class="radio-option" onclick="selectRadio('diag','cancer',this)"><input type="radio" name="diag" value="cancer">🎗️ Cáncer avanzado</label>
+        <label class="radio-option" onclick="selectRadio('diag','neuro',this)"><input type="radio" name="diag" value="neuro">🧠 Deterioro neurológico grave (PC, GMFCS IV-V)</label>
+        <label class="radio-option" onclick="selectRadio('diag','neuro-prog',this)"><input type="radio" name="diag" value="neuro-prog">📉 Enfermedad neurodegenerativa progresiva (AME, leucodistrofia…)</label>
+        <label class="radio-option" onclick="selectRadio('diag','other',this)"><input type="radio" name="diag" value="other">🏥 Otra enfermedad limitante</label>
+      </div>
+    </div>
+
+    <div style="margin-bottom:18px;">
+      <label class="field-label">Capacidad de autoinforme del paciente</label>
+      <div class="radio-group" id="selfGroup">
+        <label class="radio-option" onclick="selectRadio('self','yes',this)"><input type="radio" name="self" value="yes">✅ Sí — puede responder por sí mismo/a</label>
+        <label class="radio-option" onclick="selectRadio('self','partial',this)"><input type="radio" name="self" value="partial">⚠️ Parcial — con ayuda del familiar/cuidador</label>
+        <label class="radio-option" onclick="selectRadio('self','no',this)"><input type="radio" name="self" value="no">❌ No — responde el familiar o cuidador principal</label>
+      </div>
+    </div>
+
+    <div style="margin-bottom:18px;">
+      <label class="field-label">¿Quién cumplimenta el cuestionario?</label>
+      <div class="radio-group" id="respGroup">
+        <label class="radio-option" onclick="selectRadio('resp','patient',this)"><input type="radio" name="resp" value="patient">👦 El propio paciente</label>
+        <label class="radio-option" onclick="selectRadio('resp','family',this)"><input type="radio" name="resp" value="family">👨‍👩‍👧 Familiar / cuidador principal</label>
+        <label class="radio-option" onclick="selectRadio('resp','clinician',this)"><input type="radio" name="resp" value="clinician">🩺 Profesional sanitario</label>
+      </div>
+    </div>
+
+    <div id="recommendationBox" style="display:none; margin-top:18px;"></div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-secondary" onclick="goTo('screen-welcome')">← Atrás</button>
+    <button class="btn btn-primary" id="btnProfileNext" onclick="goToScaleSelection()" disabled>Continuar →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ PANTALLA 2: SELECCIÓN ESCALA -->
+<div class="screen" id="screen-scale-select">
+  <div class="steps">
+    <div class="step done"><div class="step-dot">✓</div><div class="step-label">Inicio</div></div>
+    <div class="step done"><div class="step-dot">✓</div><div class="step-label">Perfil</div></div>
+    <div class="step active"><div class="step-dot">2</div><div class="step-label">Escala</div></div>
+    <div class="step"><div class="step-dot">3</div><div class="step-label">Evaluación</div></div>
+    <div class="step"><div class="step-dot">4</div><div class="step-label">Resultados</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎯 Selección del instrumento</div>
+    <div id="scaleSelectDesc" class="card-desc" style="margin-bottom:18px;"></div>
+    <div id="scaleOptionsList"></div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-secondary" onclick="goTo('screen-profile')">← Atrás</button>
+    <button class="btn btn-primary" id="btnScaleNext" onclick="startQuestionnaire()" disabled>Iniciar cuestionario →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ PANTALLA 3: CUESTIONARIO -->
+<div class="screen" id="screen-questionnaire">
+  <div id="qHeader"></div>
+  <div id="qItems"></div>
+  <div class="nav-btns" id="qNavBtns">
+    <button class="btn btn-secondary btn-sm" onclick="goTo('screen-scale-select')">← Cambiar escala</button>
+    <button class="btn btn-primary" id="btnFinish" onclick="showResults()" disabled>Ver resultados →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ PANTALLA 4: RESULTADOS -->
+<div class="screen" id="screen-results">
+  <div class="result-header">
+    <h2>📊 Resultados de la evaluación</h2>
+    <p id="resultMeta"></p>
+  </div>
+  <div id="resultsContent"></div>
+  <div class="nav-btns">
+    <button class="btn btn-secondary" onclick="newEvaluation()">🔄 Nueva evaluación</button>
+    <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir informe</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ PANTALLA INFO: ESCALAS -->
+<div class="screen" id="screen-scales-info">
+  <div class="card">
+    <div class="card-title">📚 Instrumentos disponibles</div>
+    <div class="card-desc">Resumen de las escalas incluidas en la aplicación y su evidencia psicométrica.</div>
+  </div>
+  <div id="scalesInfoContent"></div>
+  <div class="nav-btns">
+    <button class="btn btn-secondary" onclick="goTo('screen-welcome')">← Volver al inicio</button>
+    <button class="btn btn-primary" onclick="goTo('screen-profile')">▶ Iniciar evaluación</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════════
+const state = {
+  patientId: '', age: null, diag: null, selfReport: null, respondent: null,
+  recommendedScale: null, selectedScale: null, answers: {}
+};
+
+// ═══════════════════════════════════════════════════════════════════════
+// SCALE DEFINITIONS
+// ═══════════════════════════════════════════════════════════════════════
+const SCALES = {
+
+  // ──────────── SSPedi ────────────────────────────────────────────────
+  sspedi: {
+    id: 'sspedi',
+    name: 'SSPedi',
+    fullName: 'Symptom Screening in Pediatrics Tool',
+    respondent: 'Autoinforme (paciente 8–18 años)',
+    ageMin: 8, ageMax: 18,
+    spanish: true,
+    ref: 'Dupuis et al. 2017 (JNCI) · ICC 0,88',
+    description: '15 ítems con escala pictórica 0–4. Valida para niños con cáncer u otras enfermedades graves capaces de autoinforme.',
+    timeMin: 5,
+    type: 'likert5',
+    items: [
+      { id:'s1', emoji:'🤢', text:'¿Cuánto te han molestado las <strong>náuseas</strong>?' },
+      { id:'s2', emoji:'🤮', text:'¿Cuánto te han molestado los <strong>vómitos</strong>?' },
+      { id:'s3', emoji:'😮', text:'¿Cuánto te ha molestado el <strong>dolor de boca o garganta</strong>?' },
+      { id:'s4', emoji:'😣', text:'¿Cuánto te ha costado <strong>tragar</strong>?' },
+      { id:'s5', emoji:'🚽', text:'¿Cuánto te ha molestado el <strong>estreñimiento</strong> (dificultad para ir al baño)?' },
+      { id:'s6', emoji:'💧', text:'¿Cuánto te ha molestado la <strong>diarrea</strong>?' },
+      { id:'s7', emoji:'😫', text:'¿Cuánto te ha <strong>dolido</strong> algo?' },
+      { id:'s8', emoji:'😴', text:'¿Cuánto <strong>cansancio</strong> has sentido?' },
+      { id:'s9', emoji:'🍽️', text:'¿Cuánto has notado que <strong>no tienes hambre</strong>?' },
+      { id:'s10', emoji:'😢', text:'¿Cuánto te has sentido <strong>triste</strong>?' },
+      { id:'s11', emoji:'😰', text:'¿Cuánto te has sentido <strong>nervioso/a o asustado/a</strong>?' },
+      { id:'s12', emoji:'😠', text:'¿Cuánto te has sentido <strong>irritable o enfadado/a</strong>?' },
+      { id:'s13', emoji:'🌙', text:'¿Cuánto te ha costado <strong>dormir</strong>?' },
+      { id:'s14', emoji:'🧠', text:'¿Cuánto te ha costado <strong>concentrarte o recordar</strong> las cosas?' },
+      { id:'s15', emoji:'🪞', text:'¿Cuánto te ha molestado el <strong>cambio en tu aspecto físico</strong>?' },
+    ],
+    scale: [
+      {v:0,label:'Nada',cls:'sel-0'},{v:1,label:'Un poco',cls:'sel-1'},
+      {v:2,label:'Bastante',cls:'sel-2'},{v:3,label:'Mucho',cls:'sel-3'},
+      {v:4,label:'Muchísimo',cls:'sel-4'}
+    ],
+    score(ans) {
+      const total = this.items.reduce((s,it) => s + (ans[it.id] ?? 0), 0);
+      return { total, max: 60 };
+    },
+    interpret(score) {
+      if (score <= 15) return { level:'Leve', cls:'level-leve', color:'#16a34a', text:'Carga sintomática leve. Continuar monitorización habitual.' };
+      if (score <= 35) return { level:'Moderada', cls:'level-moderada', color:'#d97706', text:'Carga sintomática moderada. Revisar síntomas con puntuación ≥3 e intervenir.' };
+      return { level:'Severa', cls:'level-severa', color:'#dc2626', text:'Carga sintomática severa. Se recomienda revisión clínica urgente y plan de control de síntomas.' };
+    }
+  },
+
+  // ──────────── PQ-MSAS proxy ──────────────────────────────────────────
+  pqmsas: {
+    id: 'pqmsas',
+    name: 'PQ-MSAS',
+    fullName: 'PediQUEST–Modified MSAS (versión proxy)',
+    respondent: 'Proxy — familiar / cuidador principal (≥2 años)',
+    ageMin: 2, ageMax: 18,
+    spanish: false,
+    ref: 'Wolfe/Dussel 2014 (JCO, PMID 24616307)',
+    description: 'Versión abreviada y adaptada del MSAS para uso proxy electrónico. 15 síntomas valorados por frecuencia (0–4) y malestar (0–4).',
+    timeMin: 8,
+    type: 'msas_proxy',
+    items: [
+      { id:'p1', text:'Dolor', emoji:'😫' },
+      { id:'p2', text:'Náuseas', emoji:'🤢' },
+      { id:'p3', text:'Cansancio / falta de energía', emoji:'😴' },
+      { id:'p4', text:'Falta de apetito', emoji:'🍽️' },
+      { id:'p5', text:'Dificultad para respirar', emoji:'💨' },
+      { id:'p6', text:'Estreñimiento', emoji:'🚽' },
+      { id:'p7', text:'Tristeza / llanto', emoji:'😢' },
+      { id:'p8', text:'Nerviosismo / ansiedad', emoji:'😰' },
+      { id:'p9', text:'Irritabilidad', emoji:'😠' },
+      { id:'p10', text:'Dificultad para dormir', emoji:'🌙' },
+      { id:'p11', text:'Somnolencia excesiva', emoji:'💤' },
+      { id:'p12', text:'Dificultad para moverse', emoji:'🦽' },
+      { id:'p13', text:'Problemas para tragar o comer', emoji:'😣' },
+      { id:'p14', text:'Cambios en el estado de conciencia', emoji:'🧠' },
+      { id:'p15', text:'Dolor con el movimiento o los cuidados', emoji:'🤲' },
+    ],
+    freqScale: [{v:0,label:'Nunca',cls:'sel-0'},{v:1,label:'Rara vez',cls:'sel-1'},{v:2,label:'A veces',cls:'sel-2'},{v:3,label:'Frecuente',cls:'sel-3'},{v:4,label:'Siempre',cls:'sel-4'}],
+    distressScale: [{v:0,label:'Nada',cls:'sel-0'},{v:1,label:'Poco',cls:'sel-1'},{v:2,label:'Bastante',cls:'sel-2'},{v:3,label:'Mucho',cls:'sel-3'},{v:4,label:'Muchísimo',cls:'sel-4'}],
+    score(ans) {
+      let total = 0, count = 0;
+      this.items.forEach(it => {
+        const f = ans[it.id+'_freq'] ?? null;
+        const d = ans[it.id+'_dist'] ?? null;
+        if (f !== null) { total += f; count++; }
+        if (d !== null) { total += d; count++; }
+      });
+      return { total, max: this.items.length * 8 };
+    },
+    interpret(score) {
+      const max = this.items.length * 8;
+      const pct = score / max;
+      if (pct < 0.25) return { level:'Leve', cls:'level-leve', color:'#16a34a', text:'Carga sintomática leve según la valoración del cuidador.' };
+      if (pct < 0.55) return { level:'Moderada', cls:'level-moderada', color:'#d97706', text:'Carga sintomática moderada. Revisar síntomas más puntuados con el equipo.' };
+      return { level:'Severa', cls:'level-severa', color:'#dc2626', text:'Carga sintomática severa según el cuidador. Revisión clínica prioritaria.' };
+    }
+  },
+
+  // ──────────── MSAS 7–12 ─────────────────────────────────────────────
+  msas712: {
+    id: 'msas712',
+    name: 'MSAS 7–12',
+    fullName: 'Memorial Symptom Assessment Scale (7–12 años)',
+    respondent: 'Autoinforme con apoyo o proxy (7–12 años)',
+    ageMin: 7, ageMax: 12,
+    spanish: false,
+    ref: 'Collins et al. 2000 (J Clin Oncol)',
+    description: '8 síntomas valorados por frecuencia y malestar. Genera índice global de distrés (MSAS-GDI).',
+    timeMin: 7,
+    type: 'msas_proxy',
+    items: [
+      { id:'m1', text:'Dolor', emoji:'😫' },
+      { id:'m2', text:'Náuseas', emoji:'🤢' },
+      { id:'m3', text:'Cansancio', emoji:'😴' },
+      { id:'m4', text:'Falta de apetito', emoji:'🍽️' },
+      { id:'m5', text:'Dificultad para respirar', emoji:'💨' },
+      { id:'m6', text:'Tristeza', emoji:'😢' },
+      { id:'m7', text:'Nerviosismo o miedo', emoji:'😰' },
+      { id:'m8', text:'Hormigueo en manos o pies', emoji:'🖐️' },
+    ],
+    freqScale: [{v:1,label:'Casi nunca',cls:'sel-0'},{v:2,label:'A veces',cls:'sel-2'},{v:3,label:'A menudo',cls:'sel-3'},{v:4,label:'Casi siempre',cls:'sel-4'}],
+    distressScale: [{v:1,label:'Un poco',cls:'sel-1'},{v:2,label:'Bastante',cls:'sel-2'},{v:3,label:'Mucho',cls:'sel-4'}],
+    score(ans) {
+      let gdi = 0, count = 0;
+      this.items.forEach(it => {
+        const f = ans[it.id+'_freq'] ?? null;
+        const d = ans[it.id+'_dist'] ?? null;
+        if (f !== null && d !== null) { gdi += (f * d); count++; }
+      });
+      const avg = count > 0 ? gdi / count : 0;
+      return { total: Math.round(avg * 10) / 10, max: 12, label: 'MSAS-GDI (índice global de distrés)' };
+    },
+    interpret(score) {
+      if (score <= 4) return { level:'Leve', cls:'level-leve', color:'#16a34a', text:'Distrés global leve.' };
+      if (score <= 8) return { level:'Moderado', cls:'level-moderada', color:'#d97706', text:'Distrés global moderado. Revisar síntomas prioritarios.' };
+      return { level:'Severo', cls:'level-severa', color:'#dc2626', text:'Distrés global severo. Intervención activa recomendada.' };
+    }
+  },
+
+  // ──────────── MSAS 10–18 ────────────────────────────────────────────
+  msas1018: {
+    id: 'msas1018',
+    name: 'MSAS 10–18',
+    fullName: 'Memorial Symptom Assessment Scale (10–18 años)',
+    respondent: 'Autoinforme (10–18 años)',
+    ageMin: 10, ageMax: 18,
+    spanish: false,
+    ref: 'Portenoy et al. 1994; Wolfe et al. 2000',
+    description: '30 síntomas con tres dimensiones: frecuencia, intensidad y malestar. Subescalas PHYS, PSYCH y GDI.',
+    timeMin: 15,
+    type: 'msas1018',
+    // Síntomas de alta prevalencia (PHYS): frecuencia + intensidad + malestar
+    // Síntomas solo por presencia: frecuencia + malestar
+    items: [
+      { id:'n1', text:'Dolor', emoji:'😫', full:true },
+      { id:'n2', text:'Falta de energía / cansancio', emoji:'😴', full:true },
+      { id:'n3', text:'Náuseas', emoji:'🤢', full:true },
+      { id:'n4', text:'Somnolencia', emoji:'💤', full:true },
+      { id:'n5', text:'Dificultad para respirar', emoji:'💨', full:true },
+      { id:'n6', text:'Boca seca', emoji:'👄', full:false },
+      { id:'n7', text:'Tristeza', emoji:'😢', full:true },
+      { id:'n8', text:'Nerviosismo / ansiedad', emoji:'😰', full:true },
+      { id:'n9', text:'Dificultad para concentrarse', emoji:'🧠', full:false },
+      { id:'n10', text:'Dificultad para dormir', emoji:'🌙', full:false },
+      { id:'n11', text:'Falta de apetito', emoji:'🍽️', full:true },
+      { id:'n12', text:'Vómitos', emoji:'🤮', full:false },
+      { id:'n13', text:'Estreñimiento', emoji:'🚽', full:false },
+      { id:'n14', text:'Diarrea', emoji:'💧', full:false },
+      { id:'n15', text:'Dolor de boca o garganta', emoji:'😮', full:false },
+      { id:'n16', text:'Hormigueo / entumecimiento', emoji:'🖐️', full:false },
+      { id:'n17', text:'Sentirse hinchado/a', emoji:'🫀', full:false },
+      { id:'n18', text:'Problemas con la piel', emoji:'🩹', full:false },
+      { id:'n19', text:'Dificultad para tragar', emoji:'😣', full:false },
+      { id:'n20', text:'Mareos', emoji:'😵', full:false },
+      { id:'n21', text:'Pérdida de cabello', emoji:'💇', full:false },
+      { id:'n22', text:'Cambios en el gusto', emoji:'👅', full:false },
+      { id:'n23', text:'Picor en la piel', emoji:'🤚', full:false },
+      { id:'n24', text:'Sensación de estar hinchado/a', emoji:'🫁', full:false },
+      { id:'n25', text:'Problemas para orinar', emoji:'🚾', full:false },
+      { id:'n26', text:'Pérdida de peso', emoji:'⚖️', full:false },
+      { id:'n27', text:'Irritabilidad', emoji:'😠', full:false },
+      { id:'n28', text:'Preocupación', emoji:'🤔', full:false },
+      { id:'n29', text:'Sentirse solo/a', emoji:'🏝️', full:false },
+      { id:'n30', text:'Sudoración excesiva', emoji:'💦', full:false },
+    ],
+    freqScale: [{v:1,label:'Casi nunca',cls:'sel-0'},{v:2,label:'A veces',cls:'sel-2'},{v:3,label:'A menudo',cls:'sel-3'},{v:4,label:'Casi siempre',cls:'sel-4'}],
+    intScale: [{v:1,label:'Leve',cls:'sel-0'},{v:2,label:'Moderada',cls:'sel-2'},{v:3,label:'Severa',cls:'sel-4'}],
+    distressScale: [{v:1,label:'Nada',cls:'sel-0'},{v:2,label:'Un poco',cls:'sel-1'},{v:3,label:'Bastante',cls:'sel-2'},{v:4,label:'Muchísimo',cls:'sel-4'}],
+    score(ans) {
+      const physItems = ['n1','n2','n3','n4','n5','n7','n8','n11'];
+      let physTotal=0, physCount=0, psychTotal=0, psychCount=0;
+      physItems.forEach(id => {
+        const f = ans[id+'_freq'] ?? null;
+        const d = ans[id+'_dist'] ?? null;
+        if (f !== null) { physTotal += f; physCount++; }
+        if (d !== null) { physTotal += d; physCount++; }
+      });
+      const psychItems = ['n7','n8','n9','n10','n28','n29'];
+      psychItems.forEach(id => {
+        const f = ans[id+'_freq'] ?? null;
+        const d = ans[id+'_dist'] ?? null;
+        if (f !== null) { psychTotal += f; psychCount++; }
+        if (d !== null) { psychTotal += d; psychCount++; }
+      });
+      const phys = physCount > 0 ? Math.round(physTotal/physCount*10)/10 : 0;
+      const psych = psychCount > 0 ? Math.round(psychTotal/psychCount*10)/10 : 0;
+      const gdi = Math.round((phys + psych) / 2 * 10) / 10;
+      return { total: gdi, phys, psych, max: 8, label: 'GDI (índice global de distrés)' };
+    },
+    interpret(score) {
+      if (score <= 2.5) return { level:'Leve', cls:'level-leve', color:'#16a34a', text:'Carga sintomática leve.' };
+      if (score <= 5) return { level:'Moderada', cls:'level-moderada', color:'#d97706', text:'Carga sintomática moderada. Revisar síntomas más valorados.' };
+      return { level:'Severa', cls:'level-severa', color:'#dc2626', text:'Carga sintomática severa. Intervención prioritaria.' };
+    }
+  },
+
+  // ──────────── FACETS-OF-PPC ──────────────────────────────────────────
+  facets: {
+    id: 'facets',
+    name: 'FACETS-OF-PPC',
+    fullName: 'Family and Caregiver Tool for Symptom Evaluation in Pediatric Palliative Care',
+    respondent: 'Proxy — familiar / cuidador principal',
+    ageMin: 0, ageMax: 18,
+    spanish: false,
+    ref: 'Pelke et al. 2020 (Palliative Medicine) · α 0,70–0,88',
+    description: '23 ítems organizados en 6 subescalas. Validado en niños con deterioro neurológico grave (GMFCS IV-V) en CPP. Adaptación al español en esta versión.',
+    timeMin: 10,
+    type: 'likert5',
+    note: '⚠️ Traducción no oficial al español. El instrumento original está validado en alemán e inglés. Se recomienda precaución en la interpretación.',
+    subscales: [
+      { id:'sub1', name:'Control del dolor', color:'#dc2626' },
+      { id:'sub2', name:'Otros síntomas físicos', color:'#d97706' },
+      { id:'sub3', name:'Bienestar emocional y comunicación', color:'#2563eb' },
+      { id:'sub4', name:'Apoyo espiritual y existencial', color:'#7c3aed' },
+      { id:'sub5', name:'Apoyo a hermanos', color:'#059669' },
+      { id:'sub6', name:'Preparación para el duelo', color:'#1A4A4A' },
+    ],
+    items: [
+      // Sub1: Control del dolor (5 ítems)
+      { id:'f1', sub:'sub1', text:'El dolor de mi hijo/a está bien controlado.' },
+      { id:'f2', sub:'sub1', text:'El equipo médico trata el dolor de mi hijo/a de forma rápida y efectiva.' },
+      { id:'f3', sub:'sub1', text:'Me siento seguro/a para pedir ayuda cuando mi hijo/a tiene dolor.' },
+      { id:'f4', sub:'sub1', text:'Los profesionales me explican bien cómo manejar el dolor en casa.' },
+      { id:'f5', sub:'sub1', text:'Mi hijo/a puede descansar sin que el dolor le interrumpa.' },
+      // Sub2: Síntomas físicos (5 ítems)
+      { id:'f6', sub:'sub2', text:'Los síntomas físicos de mi hijo/a (respiración, náuseas, espasmos…) están bien controlados.' },
+      { id:'f7', sub:'sub2', text:'El equipo se ocupa de los síntomas físicos difíciles de controlar.' },
+      { id:'f8', sub:'sub2', text:'Mi hijo/a parece cómodo/a la mayor parte del tiempo.' },
+      { id:'f9', sub:'sub2', text:'Recibo información suficiente sobre lo que esperar en cuanto a los síntomas.' },
+      { id:'f10', sub:'sub2', text:'Me siento capaz de cuidar los síntomas físicos de mi hijo/a en casa.' },
+      // Sub3: Bienestar emocional y comunicación (5 ítems)
+      { id:'f11', sub:'sub3', text:'Me siento escuchado/a por el equipo de cuidados paliativos.' },
+      { id:'f12', sub:'sub3', text:'Puedo expresar mis miedos y preocupaciones con el equipo.' },
+      { id:'f13', sub:'sub3', text:'Mi hijo/a parece emocionalmente tranquilo/a la mayor parte del tiempo.' },
+      { id:'f14', sub:'sub3', text:'La comunicación con el equipo médico es clara y honesta.' },
+      { id:'f15', sub:'sub3', text:'Siento que mi hijo/a recibe apoyo emocional adecuado.' },
+      // Sub4: Espiritual/existencial (3 ítems)
+      { id:'f16', sub:'sub4', text:'El equipo respeta nuestras creencias y valores espirituales o religiosos.' },
+      { id:'f17', sub:'sub4', text:'Tengo oportunidad de hablar sobre el significado de la enfermedad de mi hijo/a.' },
+      { id:'f18', sub:'sub4', text:'Me siento acompañado/a en los momentos más difíciles.' },
+      // Sub5: Apoyo a hermanos (3 ítems)
+      { id:'f19', sub:'sub5', text:'Los hermanos/as de mi hijo/a reciben información adecuada a su edad.' },
+      { id:'f20', sub:'sub5', text:'Los hermanos/as reciben apoyo emocional del equipo o de profesionales.' },
+      { id:'f21', sub:'sub5', text:'Me siento capaz de apoyar a los hermanos/as durante este proceso.' },
+      // Sub6: Duelo (2 ítems)
+      { id:'f22', sub:'sub6', text:'Me han informado sobre lo que puede pasar en las últimas etapas de la enfermedad.' },
+      { id:'f23', sub:'sub6', text:'Siento que el equipo me ayudará cuando llegue el momento del fallecimiento.' },
+    ],
+    scale: [
+      {v:1,label:'Nunca',cls:'sel-4'},{v:2,label:'Rara vez',cls:'sel-3'},
+      {v:3,label:'A veces',cls:'sel-2'},{v:4,label:'Frecuente',cls:'sel-1'},{v:5,label:'Siempre',cls:'sel-0'}
+    ],
+    score(ans) {
+      let total=0, count=0;
+      const subScores = {};
+      this.subscales.forEach(sub => {
+        const subItems = this.items.filter(it => it.sub === sub.id);
+        let s=0, c=0;
+        subItems.forEach(it => { const v = ans[it.id]; if(v!==undefined){s+=v;c++;} });
+        subScores[sub.id] = c > 0 ? { score: Math.round(s/c*10)/10, max: 5, count: c } : null;
+        total += s; count += c;
+      });
+      return { total: count > 0 ? Math.round(total/count*10)/10 : 0, max: 5, subScores, label:'Puntuación media global (1–5)' };
+    },
+    interpret(score) {
+      if (score >= 4) return { level:'Adecuado', cls:'level-leve', color:'#16a34a', text:'Nivel de atención percibido como adecuado. Mantener plan de cuidados.' };
+      if (score >= 2.5) return { level:'Mejorable', cls:'level-moderada', color:'#d97706', text:'Algunas áreas percibidas como mejorables. Revisar subescalas con puntuación más baja.' };
+      return { level:'Deficiente', cls:'level-severa', color:'#dc2626', text:'La familia percibe deficiencias significativas en la atención. Revisión urgente del plan de cuidados.' };
+    }
+  },
+
+  // ──────────── SProND ─────────────────────────────────────────────────
+  sprond: {
+    id: 'sprond',
+    name: 'SProND',
+    fullName: 'Symptom burden in Progressive Neurodegenerative Diseases',
+    respondent: 'Proxy — familiar / cuidador principal',
+    ageMin: 0, ageMax: 18,
+    spanish: false,
+    ref: 'Chiu et al. 2022 (Palliative Medicine) · α = 0,82',
+    description: '22 ítems específicos para enfermedades neurodegenerativas pediátricas (AME, leucodistrofias, Batten…). Valora carga sintomática en las últimas 2 semanas.',
+    timeMin: 10,
+    type: 'likert5',
+    note: '⚠️ Instrumento originalmente en inglés. Traducción al español no validada formalmente. Uso orientativo.',
+    items: [
+      { id:'sp1', text:'Dolor (cualquier localización)' },
+      { id:'sp2', text:'Dificultad para respirar o sensación de falta de aire' },
+      { id:'sp3', text:'Espasmos musculares o contracturas' },
+      { id:'sp4', text:'Cansancio o falta de energía' },
+      { id:'sp5', text:'Babeo excesivo (sialorrea)' },
+      { id:'sp6', text:'Dificultad para tragar o alimentarse (disfagia)' },
+      { id:'sp7', text:'Crisis epilépticas o convulsiones' },
+      { id:'sp8', text:'Alteraciones del sueño (dificultad para dormir o somnolencia excesiva)' },
+      { id:'sp9', text:'Estreñimiento' },
+      { id:'sp10', text:'Dificultad para comunicarse o expresarse' },
+      { id:'sp11', text:'Irritabilidad o cambios de humor' },
+      { id:'sp12', text:'Ansiedad o agitación aparentes' },
+      { id:'sp13', text:'Distensión abdominal o molestias digestivas' },
+      { id:'sp14', text:'Problemas con la piel (escaras, heridas)' },
+      { id:'sp15', text:'Infecciones respiratorias frecuentes' },
+      { id:'sp16', text:'Pérdida de habilidades que antes tenía' },
+      { id:'sp17', text:'Sensación de malestar general no explicado' },
+      { id:'sp18', text:'Problemas con el acceso venoso o dispositivos (gastrostomía, traqueostomía…)' },
+      { id:'sp19', text:'Dificultad para mantener una postura cómoda' },
+      { id:'sp20', text:'Pérdida de peso o dificultad para ganar peso' },
+      { id:'sp21', text:'Dependencia total para las actividades básicas (higiene, movilidad)' },
+      { id:'sp22', text:'Dolor o malestar durante los cuidados físicos (aseo, fisioterapia…)' },
+    ],
+    scale: [
+      {v:0,label:'Nunca',cls:'sel-0'},{v:1,label:'Poco',cls:'sel-1'},
+      {v:2,label:'A veces',cls:'sel-2'},{v:3,label:'Frecuente',cls:'sel-3'},{v:4,label:'Siempre',cls:'sel-4'}
+    ],
+    score(ans) {
+      const total = this.items.reduce((s,it) => s+(ans[it.id]??0), 0);
+      return { total, max: 88 };
+    },
+    interpret(score) {
+      const pct = score / 88;
+      if (pct < 0.25) return { level:'Leve', cls:'level-leve', color:'#16a34a', text:'Carga sintomática leve.' };
+      if (pct < 0.55) return { level:'Moderada', cls:'level-moderada', color:'#d97706', text:'Carga sintomática moderada. Revisar síntomas específicos de la patología de base.' };
+      return { level:'Severa', cls:'level-severa', color:'#dc2626', text:'Carga sintomática severa. Se recomienda revisión completa del plan de cuidados.' };
+    }
+  },
+
+  // ──────────── ESAS-r español ─────────────────────────────────────────
+  esas: {
+    id: 'esas',
+    name: 'ESAS-r',
+    fullName: 'Edmonton Symptom Assessment System revisado (versión española)',
+    respondent: 'Autoinforme (≥16 años / AYA)',
+    ageMin: 16, ageMax: 99,
+    spanish: true,
+    ref: 'Carvajal et al. 2013 (J Pain Symptom Manage, PMID 22926088)',
+    description: '9 síntomas en escala numérica 0–10 más un síntoma libre. Estándar en CP de adultos en España. Válido en adolescentes mayores (AYA ≥16 años).',
+    timeMin: 3,
+    type: 'nrs',
+    items: [
+      { id:'e1', text:'Dolor', anchor0:'Sin dolor', anchor10:'Peor dolor posible', emoji:'😫' },
+      { id:'e2', text:'Cansancio', anchor0:'Sin cansancio', anchor10:'Cansancio máximo', emoji:'😴' },
+      { id:'e3', text:'Náuseas', anchor0:'Sin náuseas', anchor10:'Náuseas máximas', emoji:'🤢' },
+      { id:'e4', text:'Depresión', anchor0:'Sin depresión', anchor10:'Máxima depresión posible', emoji:'😔' },
+      { id:'e5', text:'Ansiedad', anchor0:'Sin ansiedad', anchor10:'Máxima ansiedad posible', emoji:'😰' },
+      { id:'e6', text:'Somnolencia', anchor0:'Sin somnolencia', anchor10:'Somnolencia máxima', emoji:'💤' },
+      { id:'e7', text:'Apetito (falta de)', anchor0:'Apetito normal', anchor10:'Sin apetito en absoluto', emoji:'🍽️' },
+      { id:'e8', text:'Sensación de bienestar', anchor0:'Muy bien', anchor10:'Muy mal', emoji:'💚' },
+      { id:'e9', text:'Dificultad para respirar', anchor0:'Sin dificultad', anchor10:'Máxima dificultad', emoji:'💨' },
+      { id:'e10', text:'Otro síntoma (especificar abajo)', anchor0:'Ninguno', anchor10:'Máximo', emoji:'➕', optional:true },
+    ],
+    score(ans) {
+      const total = this.items.slice(0,9).reduce((s,it) => s+(ans[it.id]??0), 0);
+      return { total, max: 90 };
+    },
+    interpret(score) {
+      // ESAS: suma total ≤14 leve, 15–34 moderado, ≥35 severo (basado en Chang 2000)
+      if (score <= 14) return { level:'Leve', cls:'level-leve', color:'#16a34a', text:'Carga sintomática total leve (suma ESAS ≤14).' };
+      if (score <= 34) return { level:'Moderada', cls:'level-moderada', color:'#d97706', text:'Carga sintomática moderada (suma 15–34). Revisar síntomas ≥4.' };
+      return { level:'Severa', cls:'level-severa', color:'#dc2626', text:'Carga sintomática severa (suma ≥35). Intervención prioritaria.' };
+    }
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════════════
+function goTo(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  window.scrollTo(0,0);
+  updateBreadcrumb(screenId);
+}
+
+function updateBreadcrumb(id) {
+  const labels = {
+    'screen-welcome':'Inicio', 'screen-profile':'Perfil',
+    'screen-scale-select':'Selección de escala', 'screen-questionnaire':'Cuestionario',
+    'screen-results':'Resultados', 'screen-scales-info':'Escalas disponibles'
+  };
+  document.getElementById('headerBreadcrumb').textContent = labels[id] || '';
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// RADIO SELECTS
+// ═══════════════════════════════════════════════════════════════════════
+function selectRadio(group, value, el) {
+  document.querySelectorAll(`[id="${group}Group"] .radio-option`).forEach(o => o.classList.remove('selected'));
+  if (el) el.classList.add('selected');
+  if (group === 'diag') { state.diag = value; }
+  if (group === 'self') { state.selfReport = value; }
+  if (group === 'resp') { state.respondent = value; }
+  updateRecommendation();
+  checkProfileComplete();
+}
+
+function checkProfileComplete() {
+  const age = parseInt(document.getElementById('patientAge').value);
+  const ok = !isNaN(age) && age >= 0 && state.diag && state.selfReport && state.respondent;
+  document.getElementById('btnProfileNext').disabled = !ok;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// RECOMMENDATION ENGINE
+// ═══════════════════════════════════════════════════════════════════════
+function updateRecommendation() {
+  state.age = parseInt(document.getElementById('patientAge').value);
+  const box = document.getElementById('recommendationBox');
+  if (isNaN(state.age) || !state.diag || !state.selfReport) {
+    box.style.display = 'none'; return;
+  }
+
+  const rec = getRecommendedScale();
+  state.recommendedScale = rec.id;
+
+  const scaleObj = SCALES[rec.id];
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div class="info-box">
+      <strong>💡 Instrumento recomendado para este perfil:</strong><br>
+      <span style="font-size:1.1rem;font-weight:700;color:var(--teal-dk)">${scaleObj.name}</span>
+      <span style="font-size:.85rem;color:var(--text-lt)"> — ${scaleObj.fullName}</span><br>
+      <span style="font-size:.85rem;">${rec.reason}</span>
+    </div>`;
+  checkProfileComplete();
+}
+
+function getRecommendedScale() {
+  const age = state.age;
+  const diag = state.diag;
+  const self = state.selfReport;
+
+  if (diag === 'neuro-prog') return { id:'sprond', reason:'Enfermedades neurodegenerativas progresivas: el SProND cubre síntomas específicos (espasmos, sialorrea, disfagia) ausentes en otras escalas.' };
+  if (diag === 'neuro') return { id:'facets', reason:'Deterioro neurológico grave (GMFCS IV-V): el FACETS-OF-PPC es el único instrumento validado específicamente en este perfil en CPP.' };
+  if (age >= 16 && self === 'yes') return { id:'esas', reason:'AYA ≥16 años con autoinforme: el ESAS-r en español es el estándar en CP; familiar para equipos de adultos y adolescentes mayores.' };
+  if (age >= 10 && age <= 18 && self === 'yes') return { id:'msas1018', reason:`MSAS 10-18: instrumento de referencia para adolescentes con autoinforme. 30 síntomas con frecuencia, intensidad y malestar.` };
+  if (age >= 8 && self === 'yes') return { id:'sspedi', reason:`SSPedi: validado en español, escala pictórica 0-4, primera línea en niños ${age >= 10 ? '8-18' : '8-12'} años con autoinforme.` };
+  if (age >= 7 && age <= 12 && self === 'partial') return { id:'msas712', reason:`MSAS 7-12: adecuado para niños de ${age} años con autoinforme parcial o asistido por el cuidador.` };
+  if (self === 'no' || age < 7) return { id:'pqmsas', reason:`PQ-MSAS proxy: diseñado para ser completado por el familiar/cuidador. Adecuado para edades ${age < 7 ? '<7 años' : 'sin capacidad de autoinforme'}.` };
+  return { id:'sspedi', reason:'SSPedi: instrumento recomendado por su validación psicométrica y disponibilidad en español.' };
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// SCALE SELECTION SCREEN
+// ═══════════════════════════════════════════════════════════════════════
+function goToScaleSelection() {
+  state.age = parseInt(document.getElementById('patientAge').value);
+  state.patientId = document.getElementById('patientId').value || 'Sin identificador';
+  const rec = getRecommendedScale();
+  state.recommendedScale = rec.id;
+  state.selectedScale = rec.id;
+
+  const desc = document.getElementById('scaleSelectDesc');
+  desc.innerHTML = `Perfil: <strong>${state.age} años</strong> ·
+    <span class="tag tag-teal">${state.diag}</span> ·
+    <span class="tag tag-teal">${state.selfReport}</span><br>
+    <span style="font-size:.85rem;color:var(--text-lt);margin-top:6px;display:block;">
+      Se muestra el instrumento recomendado. Puede seleccionar otro si lo considera apropiado.
+    </span>`;
+
+  const list = document.getElementById('scaleOptionsList');
+  list.innerHTML = '';
+  Object.values(SCALES).forEach(sc => {
+    const isRec = sc.id === state.recommendedScale;
+    const isSel = sc.id === state.selectedScale;
+    const div = document.createElement('div');
+    div.className = `scale-card ${isRec?'recommended':''} ${isSel?'selected':''}`;
+    div.onclick = () => selectScale(sc.id);
+    div.innerHTML = `
+      <div style="display:flex;align-items:flex-start;gap:10px;">
+        <input type="radio" name="scaleChoice" value="${sc.id}" ${isSel?'checked':''} style="margin-top:4px;">
+        <div style="flex:1;">
+          <span class="sc-name">${sc.name}</span>
+          ${isRec?'<span class="sc-badge">✓ Recomendado</span>':''}
+          ${sc.spanish?'<span class="sc-badge orange">🇪🇸 Español</span>':''}
+          <div class="sc-meta">${sc.fullName} · <em>${sc.respondent}</em></div>
+          <div class="sc-meta" style="margin-top:4px;">${sc.description}</div>
+          <div class="sc-meta" style="color:#888;margin-top:2px;">📚 ${sc.ref} · ⏱ ~${sc.timeMin} min</div>
+          ${sc.note ? `<div style="font-size:.78rem;color:var(--orange);margin-top:4px;">${sc.note}</div>` : ''}
+        </div>
+      </div>`;
+    list.appendChild(div);
+  });
+  document.getElementById('btnScaleNext').disabled = false;
+  goTo('screen-scale-select');
+}
+
+function selectScale(id) {
+  state.selectedScale = id;
+  document.querySelectorAll('.scale-card').forEach(c => c.classList.remove('selected'));
+  const cards = document.querySelectorAll('.scale-card');
+  Object.values(SCALES).forEach((sc,i) => { if(sc.id===id) cards[i].classList.add('selected'); });
+  document.getElementById('btnScaleNext').disabled = false;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// QUESTIONNAIRE
+// ═══════════════════════════════════════════════════════════════════════
+function startQuestionnaire() {
+  const sc = SCALES[state.selectedScale];
+  state.answers = {};
+  renderQuestionnaire(sc);
+  goTo('screen-questionnaire');
+}
+
+function renderQuestionnaire(sc) {
+  // Header
+  const hdr = document.getElementById('qHeader');
+  hdr.innerHTML = `
+    <div class="q-header">
+      <div class="q-scale-name">${sc.name}</div>
+      <div class="q-scale-full">${sc.fullName}</div>
+      <span class="q-respondent">👤 ${sc.respondent}</span>
+      <div class="progress-bar"><div class="progress-fill" id="qProgress" style="width:0%"></div></div>
+    </div>`;
+
+  if (sc.note) {
+    hdr.innerHTML += `<div class="warning-box">${sc.note}</div>`;
+  }
+
+  const container = document.getElementById('qItems');
+  container.innerHTML = '';
+
+  if (sc.type === 'likert5') renderLikert5(sc, container);
+  else if (sc.type === 'msas_proxy') renderMSASProxy(sc, container);
+  else if (sc.type === 'msas1018') renderMSAS1018(sc, container);
+  else if (sc.type === 'nrs') renderNRS(sc, container);
+}
+
+function renderLikert5(sc, container) {
+  // Group by subscale if exists
+  if (sc.subscales) {
+    sc.subscales.forEach(sub => {
+      const subItems = sc.items.filter(it => it.sub === sub.id);
+      const subDiv = document.createElement('div');
+      subDiv.innerHTML = `<h3 style="color:${sub.color};font-size:.95rem;font-weight:700;margin:20px 0 8px;padding-left:4px;border-left:4px solid ${sub.color};padding-left:10px;">${sub.name}</h3>`;
+      container.appendChild(subDiv);
+      subItems.forEach(it => appendLikertItem(it, sc, container));
+    });
+  } else {
+    sc.items.forEach(it => appendLikertItem(it, sc, container));
+  }
+}
+
+function appendLikertItem(it, sc, container) {
+  const div = document.createElement('div');
+  div.className = 'q-item';
+  div.id = 'qi_'+it.id;
+  div.innerHTML = `
+    <div class="q-num">Ítem ${it.id.replace(/[a-z]/g,'').replace(/\D/g,'')}</div>
+    <div class="q-text">${it.emoji?'<span class="q-emoji">'+it.emoji+'</span>':''}${it.text}</div>
+    <div class="likert-row">
+      ${sc.scale.map(opt=>`<button class="likert-btn" id="lb_${it.id}_${opt.v}" onclick="selectLikert('${it.id}',${opt.v},'${opt.cls}',${sc.scale.length})">${opt.label}</button>`).join('')}
+    </div>`;
+  container.appendChild(div);
+}
+
+function selectLikert(itemId, value, cls, total) {
+  state.answers[itemId] = value;
+  const btns = document.querySelectorAll(`[id^="lb_${itemId}_"]`);
+  btns.forEach(b => { b.className = 'likert-btn'; });
+  document.getElementById(`lb_${itemId}_${value}`).className = `likert-btn ${cls}`;
+  document.getElementById('qi_'+itemId).classList.add('answered');
+  updateProgress();
+}
+
+function renderMSASProxy(sc, container) {
+  sc.items.forEach(it => {
+    const div = document.createElement('div');
+    div.className = 'q-item';
+    div.id = 'qi_'+it.id;
+    div.innerHTML = `
+      <div class="q-text">${it.emoji?'<span class="q-emoji">'+it.emoji+'</span>':''}${it.text}</div>
+      <div class="msas-dims">
+        <div>
+          <div class="dim-label">Frecuencia</div>
+          <div class="likert-row" style="flex-wrap:wrap;">
+            ${sc.freqScale.map(opt=>`<button class="likert-btn" id="lbf_${it.id}_${opt.v}" onclick="selectMSAS('${it.id}','freq',${opt.v},'${opt.cls}')">${opt.label}</button>`).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="dim-label">Malestar / Distrés</div>
+          <div class="likert-row" style="flex-wrap:wrap;">
+            ${sc.distressScale.map(opt=>`<button class="likert-btn" id="lbd_${it.id}_${opt.v}" onclick="selectMSAS('${it.id}','dist',${opt.v},'${opt.cls}')">${opt.label}</button>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    container.appendChild(div);
+  });
+}
+
+function selectMSAS(itemId, dim, value, cls) {
+  const key = itemId+'_'+dim;
+  state.answers[key] = value;
+  const prefix = dim === 'freq' ? 'lbf_' : 'lbd_';
+  const sc = SCALES[state.selectedScale];
+  const scaleRef = dim === 'freq' ? sc.freqScale : sc.distressScale;
+  scaleRef.forEach(opt => {
+    const btn = document.getElementById(`${prefix}${itemId}_${opt.v}`);
+    if (btn) btn.className = 'likert-btn';
+  });
+  const selBtn = document.getElementById(`${prefix}${itemId}_${value}`);
+  if (selBtn) selBtn.className = `likert-btn ${cls}`;
+  const qi = document.getElementById('qi_'+itemId);
+  const fDone = state.answers[itemId+'_freq'] !== undefined;
+  const dDone = state.answers[itemId+'_dist'] !== undefined;
+  if (fDone && dDone) qi.classList.add('answered');
+  updateProgress();
+}
+
+function renderMSAS1018(sc, container) {
+  // For MSAS10-18, show frequency always, intensity + distress only for "full" items
+  sc.items.forEach(it => {
+    const div = document.createElement('div');
+    div.className = 'q-item';
+    div.id = 'qi_'+it.id;
+    let html = `<div class="q-text">${it.emoji?'<span class="q-emoji">'+it.emoji+'</span>':''}${it.text}</div>`;
+    html += `<div class="msas-dims">`;
+    html += `<div><div class="dim-label">Frecuencia</div><div class="likert-row">`;
+    html += sc.freqScale.map(opt=>`<button class="likert-btn" id="lbf_${it.id}_${opt.v}" onclick="selectMSAS('${it.id}','freq',${opt.v},'${opt.cls}')">${opt.label}</button>`).join('');
+    html += `</div></div>`;
+    html += `<div><div class="dim-label">Malestar</div><div class="likert-row">`;
+    html += sc.distressScale.map(opt=>`<button class="likert-btn" id="lbd_${it.id}_${opt.v}" onclick="selectMSAS('${it.id}','dist',${opt.v},'${opt.cls}')">${opt.label}</button>`).join('');
+    html += `</div></div>`;
+    if (it.full) {
+      html += `<div style="grid-column:1/-1"><div class="dim-label">Intensidad</div><div class="likert-row">`;
+      html += sc.intScale.map(opt=>`<button class="likert-btn" id="lbi_${it.id}_${opt.v}" onclick="selectMSASInt('${it.id}',${opt.v},'${opt.cls}')">${opt.label}</button>`).join('');
+      html += `</div></div>`;
+    }
+    html += `</div>`;
+    div.innerHTML = html;
+    container.appendChild(div);
+  });
+}
+
+function selectMSASInt(itemId, value, cls) {
+  state.answers[itemId+'_int'] = value;
+  const sc = SCALES[state.selectedScale];
+  sc.intScale.forEach(opt => {
+    const b = document.getElementById(`lbi_${itemId}_${opt.v}`);
+    if(b) b.className='likert-btn';
+  });
+  const sb = document.getElementById(`lbi_${itemId}_${value}`);
+  if(sb) sb.className=`likert-btn ${cls}`;
+  updateProgress();
+}
+
+function renderNRS(sc, container) {
+  sc.items.forEach(it => {
+    const div = document.createElement('div');
+    div.className = 'q-item';
+    div.id = 'qi_'+it.id;
+    const initial = it.optional ? 0 : 0;
+    if (!it.optional) state.answers[it.id] = 0;
+    div.innerHTML = `
+      <div class="q-text">${it.emoji?'<span class="q-emoji">'+it.emoji+'</span>':''}${it.text}${it.optional?' <span style="font-size:.78rem;color:var(--text-lt)">(opcional)</span>':''}</div>
+      <div class="nrs-container">
+        <div class="nrs-value" id="nrsVal_${it.id}">${initial}</div>
+        <input type="range" min="0" max="10" value="${initial}" id="nrsSlider_${it.id}"
+          oninput="updateNRS('${it.id}',this.value)" onchange="updateNRS('${it.id}',this.value)">
+        <div class="nrs-labels"><span>${it.anchor0}</span><span>${it.anchor10}</span></div>
+      </div>
+      ${it.optional ? `<div style="margin-top:10px;"><label class="field-label" style="font-size:.78rem;">Especificar síntoma:</label><input type="text" id="otherSym" placeholder="Nombre del síntoma" style="font-size:.85rem;padding:7px 10px;" oninput="state.otherSymptom=this.value"></div>` : ''}`;
+    container.appendChild(div);
+    if (!it.optional) document.getElementById('qi_'+it.id).classList.add('answered');
+  });
+}
+
+function updateNRS(itemId, value) {
+  state.answers[itemId] = parseInt(value);
+  const valEl = document.getElementById('nrsVal_'+itemId);
+  if (valEl) {
+    valEl.textContent = value;
+    const v = parseInt(value);
+    valEl.style.color = v <= 3 ? '#16a34a' : v <= 6 ? '#d97706' : '#dc2626';
+  }
+  document.getElementById('qi_'+itemId)?.classList.add('answered');
+  updateProgress();
+}
+
+function updateProgress() {
+  const sc = SCALES[state.selectedScale];
+  if (!sc) return;
+  const total = sc.items.length;
+  const answered = document.querySelectorAll('.q-item.answered').length;
+  const pct = Math.round(answered/total*100);
+  const bar = document.getElementById('qProgress');
+  if (bar) bar.style.width = pct+'%';
+  const minRequired = sc.type === 'nrs' ? sc.items.filter(i=>!i.optional).length : Math.ceil(total*0.7);
+  document.getElementById('btnFinish').disabled = answered < minRequired;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// RESULTS
+// ═══════════════════════════════════════════════════════════════════════
+function showResults() {
+  const sc = SCALES[state.selectedScale];
+  const scoreData = sc.score(state.answers);
+  const interp = sc.interpret(scoreData.total);
+  const now = new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'long',year:'numeric'});
+
+  document.getElementById('resultMeta').textContent =
+    `Paciente: ${state.patientId} · Escala: ${sc.name} · Fecha: ${now}`;
+
+  let html = '';
+
+  // Score summary
+  const scoreDisplay = scoreData.label ? scoreData.total : scoreData.total;
+  const scoreMaxDisplay = scoreData.label ? scoreData.max : scoreData.max;
+  html += `
+    <div class="score-big ${interp.cls}">
+      <div style="font-size:.85rem;color:var(--text-lt);margin-bottom:4px;">${scoreData.label || 'Puntuación total'}</div>
+      <div class="score-num">${scoreDisplay}<span class="score-max"> / ${scoreMaxDisplay}</span></div>
+      <div style="margin-top:8px;">
+        <span class="tag" style="background:${interp.color}20;color:${interp.color};font-size:.9rem;padding:4px 14px;">
+          ${interp.level}
+        </span>
+      </div>
+      <div style="margin-top:10px;font-size:.88rem;color:var(--text);max-width:500px;margin-left:auto;margin-right:auto;line-height:1.5;">${interp.text}</div>
+    </div>`;
+
+  // Subescalas (FACETS)
+  if (scoreData.subScores) {
+    html += '<div class="card"><div class="card-title">Puntuaciones por subescala (FACETS-OF-PPC)</div>';
+    sc.subscales.forEach(sub => {
+      const ss = scoreData.subScores[sub.id];
+      if (!ss) return;
+      const pct = Math.round(ss.score/ss.max*100);
+      const barColor = pct >= 70 ? '#16a34a' : pct >= 45 ? '#d97706' : '#dc2626';
+      html += `<div class="subscale-row"><span class="subscale-name" style="color:${sub.color}">${sub.name}</span>
+        <div style="flex:1;margin:0 12px;">
+          <div class="sym-bar-bg"><div class="sym-bar-fill" style="width:${pct}%;background:${sub.color}"></div></div>
+        </div>
+        <span class="subscale-score">${ss.score}/${ss.max}</span></div>`;
+    });
+    html += '</div>';
+  }
+
+  // MSAS subescores
+  if (scoreData.phys !== undefined) {
+    html += `<div class="card"><div class="card-title">Subescalas MSAS</div>
+      <div class="subscale-row"><span class="subscale-name">Subescala Física (PHYS)</span><span class="subscale-score">${scoreData.phys} / 8</span></div>
+      <div class="subscale-row"><span class="subscale-name">Subescala Psicológica (PSYCH)</span><span class="subscale-score">${scoreData.psych} / 8</span></div>
+      <div class="subscale-row"><span class="subscale-name">Índice Global de Distrés (GDI)</span><span class="subscale-score">${scoreData.total} / 8</span></div>
+    </div>`;
+  }
+
+  // Síntomas individuales (solo para escalas que los tienen de forma individual)
+  if (sc.type === 'likert5' && !sc.subscales) {
+    html += '<div class="card"><div class="card-title">Síntomas individuales</div>';
+    const sorted = [...sc.items].map(it => ({ text:it.text.replace(/<[^>]+>/g,''), val:state.answers[it.id]??0 }))
+      .sort((a,b)=>b.val-a.val);
+    sorted.forEach(it => {
+      const pct = Math.round(it.val / (sc.scale.length-1) * 100);
+      const barColor = it.val === 0 ? '#22c55e' : it.val === 1 ? '#86efac' : it.val === 2 ? '#fbbf24' : it.val <= 3 ? '#f97316' : '#ef4444';
+      html += `<div class="symptom-bar-row">
+        <span class="sym-name">${it.text}</span>
+        <div class="sym-bar-bg"><div class="sym-bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
+        <span class="sym-score" style="color:${barColor}">${it.val}</span>
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  // SSPedi individual bars
+  if (sc.id === 'sspedi') {
+    html += '<div class="card"><div class="card-title">Síntomas con mayor puntuación</div>';
+    const sorted = sc.items.map(it=>({ text:it.text.replace(/<[^>]+>/g,''), val:state.answers[it.id]??0 })).sort((a,b)=>b.val-a.val);
+    sorted.forEach(it => {
+      const pct = it.val/4*100;
+      const barColor = it.val===0?'#22c55e':it.val===1?'#86efac':it.val===2?'#fbbf24':it.val===3?'#f97316':'#ef4444';
+      html += `<div class="symptom-bar-row">
+        <span class="sym-name">${it.text}</span>
+        <div class="sym-bar-bg"><div class="sym-bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
+        <span class="sym-score" style="color:${barColor}">${it.val}/4</span>
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  // ESAS individual items
+  if (sc.type === 'nrs') {
+    html += '<div class="card"><div class="card-title">Síntomas individuales (0–10)</div>';
+    sc.items.filter(it=>!it.optional).forEach(it => {
+      const v = state.answers[it.id]??0;
+      const pct = v/10*100;
+      const barColor = v<=3?'#22c55e':v<=6?'#fbbf24':'#ef4444';
+      html += `<div class="symptom-bar-row">
+        <span class="sym-name">${it.emoji} ${it.text}</span>
+        <div class="sym-bar-bg"><div class="sym-bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
+        <span class="sym-score" style="color:${barColor}">${v}/10</span>
+      </div>`;
+    });
+    if (state.otherSymptom && state.answers['e10'] > 0) {
+      const v = state.answers['e10'];
+      html += `<div class="symptom-bar-row">
+        <span class="sym-name">➕ ${state.otherSymptom}</span>
+        <div class="sym-bar-bg"><div class="sym-bar-fill" style="width:${v*10}%;background:#888"></div></div>
+        <span class="sym-score">${v}/10</span>
+      </div>`;
+    }
+    html += '</div>';
+  }
+
+  // SProND / PQ-MSAS bars
+  if (sc.id === 'sprond') {
+    const symScores = sc.items.map(it=>({ text:it.text, val:state.answers[it.id]??0 })).sort((a,b)=>b.val-a.val).slice(0,10);
+    html += '<div class="card"><div class="card-title">10 síntomas con mayor puntuación</div>';
+    symScores.forEach(it => {
+      const pct = it.val/4*100;
+      const barColor = it.val===0?'#22c55e':it.val===1?'#86efac':it.val===2?'#fbbf24':it.val===3?'#f97316':'#ef4444';
+      html += `<div class="symptom-bar-row">
+        <span class="sym-name" style="min-width:200px;font-size:.82rem;">${it.text}</span>
+        <div class="sym-bar-bg"><div class="sym-bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
+        <span class="sym-score" style="color:${barColor}">${it.val}/4</span>
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  // Clinical recommendations
+  html += `
+    <div class="card">
+      <div class="card-title">📋 Recomendaciones clínicas</div>
+      <div style="font-size:.88rem;line-height:1.6;color:var(--text);">
+        ${getClinicalRec(sc, scoreData, interp)}
+      </div>
+    </div>`;
+
+  // Metadata
+  html += `
+    <div class="card" style="background:var(--grey);border:1px solid var(--border);">
+      <div style="font-size:.78rem;color:var(--text-lt);line-height:1.6;">
+        <strong>Registro:</strong> ${now} · <strong>Escala:</strong> ${sc.fullName} · <strong>Referencia:</strong> ${sc.ref}<br>
+        <strong>Respondente:</strong> ${sc.respondent} · <strong>Paciente:</strong> ${state.patientId}<br>
+        <em>Esta evaluación es un apoyo clínico y no sustituye la valoración profesional integral del paciente y su familia.</em>
+      </div>
+    </div>`;
+
+  document.getElementById('resultsContent').innerHTML = html;
+  goTo('screen-results');
+}
+
+function getClinicalRec(sc, scoreData, interp) {
+  let recs = [];
+  if (interp.level === 'Leve' || interp.level === 'Adecuado') {
+    recs.push('Continuar con la monitorización habitual según protocolo de la UCPP.');
+    recs.push('Reevaluar en la próxima visita programada o si cambia la situación clínica.');
+  } else if (interp.level === 'Moderada' || interp.level === 'Mejorable' || interp.level === 'Moderado') {
+    recs.push('Revisar los síntomas con puntuación más elevada y ajustar el plan de cuidados.');
+    recs.push('Considerar interconsulta con el equipo de psicología si hay síntomas emocionales prominentes.');
+    recs.push('Programar revisión en 48–72 horas para valorar respuesta a intervenciones.');
+  } else {
+    recs.push('⚠️ Carga sintomática severa: revisión clínica prioritaria.');
+    recs.push('Considerar ajuste urgente de tratamiento farmacológico para control de síntomas.');
+    recs.push('Valorar ingreso o intensificación de atención domiciliaria si el paciente está en casa.');
+    recs.push('Informar a la familia y explorar necesidades de apoyo emocional y espiritual.');
+  }
+  if (sc.id === 'facets') recs.push('Revisar las subescalas con puntuación más baja y diseñar intervenciones específicas por área.');
+  if (sc.id === 'esas' || sc.id === 'msas1018') recs.push('Síntomas con puntuación ≥7 (ESAS) o alta frecuencia + malestar (MSAS) requieren atención prioritaria.');
+  return recs.map(r=>`• ${r}`).join('<br>');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// SCALES INFO PAGE
+// ═══════════════════════════════════════════════════════════════════════
+function initScalesInfo() {
+  const cont = document.getElementById('scalesInfoContent');
+  cont.innerHTML = '';
+  Object.values(SCALES).forEach(sc => {
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div>
+          <div class="card-title">${sc.name} ${sc.spanish?'<span class="tag tag-orange" style="font-size:.72rem;">🇪🇸 Español</span>':''}</div>
+          <div style="font-size:.82rem;color:var(--text-lt);margin-bottom:6px;">${sc.fullName}</div>
+        </div>
+        <div>
+          <span class="tag tag-teal">${sc.respondent}</span>
+        </div>
+      </div>
+      <div class="card-desc">${sc.description}</div>
+      <div style="margin-top:10px;font-size:.8rem;color:var(--text-lt);">
+        📚 ${sc.ref} · ⏱ ~${sc.timeMin} min · ${sc.items.length} ítems
+      </div>
+      ${sc.note?`<div class="warning-box" style="margin-top:10px;">${sc.note}</div>`:''}`;
+    cont.appendChild(div);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// NEW EVALUATION
+// ═══════════════════════════════════════════════════════════════════════
+function newEvaluation() {
+  state.patientId=''; state.age=null; state.diag=null; state.selfReport=null;
+  state.respondent=null; state.recommendedScale=null; state.selectedScale=null; state.answers={};
+  document.getElementById('patientAge').value='';
+  document.getElementById('patientId').value='';
+  document.querySelectorAll('.radio-option').forEach(o=>o.classList.remove('selected'));
+  document.getElementById('recommendationBox').style.display='none';
+  document.getElementById('btnProfileNext').disabled=true;
+  goTo('screen-welcome');
+}
+
+// INIT
+initScalesInfo();
+updateBreadcrumb('screen-welcome');
+</script>
+</body>
+</html>
